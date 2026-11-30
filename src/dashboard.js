@@ -529,6 +529,9 @@ margin-top: 2px;
 .kpi-value { font-size: 1.75rem; }
 .kpi-label { font-size: 0.7rem; }
 			.chart-row.cols-3, .chart-row.cols-2 { grid-template-columns: 1fr; }
+			/* CPU Architecture pairs two doughnuts in an inline 2-col grid that the chart-row collapse does not reach. */
+			.arch-split { grid-template-columns: 1fr; height: auto; }
+			.arch-split .chart-wrap { height: 220px; }
 			.kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
 		}
 
@@ -846,7 +849,7 @@ margin-top: 2px;
 					<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z"/><path d="M15 2v2"/><path d="M9 2v2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M15 20v2"/><path d="M9 20v2"/><path d="M2 15h2"/><path d="M2 9h2"/></svg> CPU Architecture
 					<span style="font-size: 12px; font-weight: normal; color: var(--text-muted); margin-top: 4px;">(<strong>Last 30 Days</strong> vs <strong>Last 24h</strong>)</span>
 				</div>
-				<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; height: 250px;">
+				<div class="arch-split" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; height: 250px;">
 					<div class="chart-wrap" style="height: 100%;"><canvas id="chart-arch" role="img" aria-label="Host CPU architecture breakdown doughnut chart over the last 30 days"></canvas></div>
 					<div class="chart-wrap" style="height: 100%;"><canvas id="chart-arch-24h" role="img" aria-label="Host CPU architecture breakdown doughnut chart over the last 24 hours"></canvas></div>
 				</div>
