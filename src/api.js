@@ -102,8 +102,8 @@ const parseKvInt = (v) => { const n = parseInt(v || "0", 10); return Number.isFi
 
 export const handleApiStats = async (env, SECURITY_HEADERS) => {
 	if (!env.ACCOUNT_ID || !env.API_TOKEN) {
-		return new Response(JSON.stringify({ error: "Internal Server Error" }), {
-			status: 500,
+		return new Response(JSON.stringify({ error: "Unauthorized: missing ACCOUNT_ID or API_TOKEN" }), {
+			status: 401,
 			headers: { ...SECURITY_HEADERS, 'Content-Type': 'application/json', 'Cache-Control': 'no-store, no-cache, must-revalidate' }
 		});
 	}
