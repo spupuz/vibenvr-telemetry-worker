@@ -26,16 +26,16 @@ export default {
 			const { nonce, SECURITY_HEADERS } = getSecurityContext(isHtml);
 
 			// Handle CORS preflight
-			if (request.method === 'OPTIONS') {
-				return new Response(null, {
-					headers: {
-						...SECURITY_HEADERS,
-						'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-						'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-						'Cache-Control': 'no-cache, no-store, must-revalidate',
-					},
-				});
-			}
+					if (request.method === 'OPTIONS') {
+						return new Response(null, {
+							headers: {
+								...SECURITY_HEADERS,
+								'Access-Control-Allow-Methods': 'GET, OPTIONS',
+								'Access-Control-Allow-Headers': 'Content-Type',
+								'Cache-Control': 'no-cache, no-store, must-revalidate',
+							},
+						});
+					}
 
 			// 1. TELEMETRY INGESTION ENDPOINT
 			if (url.pathname === '/telemetry' || url.pathname === '/telemetry.png' || url.pathname === '/site-telemetry.png') {
