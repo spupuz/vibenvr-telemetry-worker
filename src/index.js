@@ -27,14 +27,17 @@ export default {
 
 			// Handle CORS preflight
 			if (request.method === 'OPTIONS') {
-				return new Response(null, {
-					headers: {
-						...SECURITY_HEADERS,
-						'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-						'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-						'Cache-Control': 'no-cache, no-store, must-revalidate',
-					},
-				});
+				const optionsHeaders = {
+					'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+					'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+					'Cache-Control': 'no-cache, no-store, must-revalidate',
+				};
+				for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
+					if (key !== 'Access-Control-Allow-Origin') {
+						optionsHeaders[key] = value;
+					}
+				}
+				return new Response(null, { headers: optionsHeaders });
 			}
 
 			// 1. TELEMETRY INGESTION ENDPOINT
