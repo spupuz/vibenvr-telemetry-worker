@@ -7,6 +7,17 @@ import { handleAssets } from './assets.js';
 export default {
 	async fetch(request, env, ctx) {
 		try {
+			// 🛡️ Sentinel: Reject excessively long URLs to prevent DoS via memory exhaustion
+			// and cache-busting attacks with massive query strings
+			const MAX_URL_LENGTH = 4096;
+			if (request.url.length > MAX_URL_LENGTH) {
+				const fallbackHeaders = getSecurityContext(false).SECURITY_HEADERS;
+				return new Response('URL Too Long', {
+					status: 414,
+					headers: { ...fallbackHeaders, 'Content-Type': 'text/plain;charset=UTF-8', 'Cache-Control': 'no-store, no-cache, must-revalidate' }
+				});
+			}
+
 			const url = new URL(request.url);
 
 			// Handle proxying under /telemetry prefix (e.g. vibenvr.org/telemetry)
