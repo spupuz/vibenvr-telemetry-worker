@@ -593,7 +593,7 @@ margin-top: 2px;
 	</div>
 
 	<!-- Error -->
-	<div class="err-box" id="error-msg" role="alert" aria-live="assertive">
+	<div class="err-box" id="error-msg" role="alert" aria-live="assertive" aria-atomic="true">
 		<!-- 🛡️ Sentinel: Obfuscate backend configuration failures to prevent information disclosure -->
 		<span style="display: flex; align-items: center; gap: 0.5rem;"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>Failed to load telemetry data. Please try again later.</span>
 		<button type="button" class="retry-btn" id="retry-btn" aria-label="Retry loading telemetry data" aria-keyshortcuts="R">
