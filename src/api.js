@@ -376,8 +376,12 @@ export const handleApiStats = async (env, SECURITY_HEADERS) => {
 			const coresLabel = row.cpu_cores ? row.cpu_cores : 'Unknown';
 			cpuCoresCounts[coresLabel] = (cpuCoresCounts[coresLabel] || 0) + 1;
 
-			stats.total_cameras += Number(row.cameras) || 0;
-			stats.total_groups += Number(row.groups) || 0;
+			// ⚡ Bolt: Parse repeated hot-path values once to reduce coercion work
+			// while aggregating each active instance.
+			const cameras = Number(row.cameras) || 0;
+			const groups = Number(row.groups) || 0;
+			stats.total_cameras += cameras;
+			stats.total_groups += groups;
 			stats.total_events += Number(row.events) || 0;
 			if (Number(row.gpu) > 0) stats.gpu_enabled++;
 			if (Number(row.notifications) > 0) stats.notifications_enabled++;
@@ -390,12 +394,12 @@ export const handleApiStats = async (env, SECURITY_HEADERS) => {
 			stats.total_substream_cameras += Number(row.substream_count) || 0;
 
 			// Cameras distribution bucket
-			const nc = Number(row.cameras) || 0;
+			const nc = cameras;
 			const bk = nc === 0 ? '0' : nc === 1 ? '1' : nc <= 3 ? '2-3' : nc <= 5 ? '4-5' : nc <= 10 ? '6-10' : nc <= 20 ? '11-20' : '21+';
 			stats.cameras_dist[bk] = (stats.cameras_dist[bk] || 0) + 1;
 
 			// Groups distribution bucket
-			const ng = Number(row.groups) || 0;
+			const ng = groups;
 			const gbk = ng === 0 ? '0' : ng === 1 ? '1' : ng <= 3 ? '2-3' : ng <= 5 ? '4-5' : ng <= 10 ? '6-10' : '11+';
 			stats.groups_dist[gbk] = (stats.groups_dist[gbk] || 0) + 1;
 		}
