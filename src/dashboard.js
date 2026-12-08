@@ -1214,34 +1214,56 @@ margin-top: 2px;
 	// and combine multiple replaces into one to optimize string manipulation performance
 	const CPU_CLEANUP_REGEX = /\\(R\\)|\\(TM\\)| Processor| CPU| @ \\d+\\.\\d+GHz/gi;
 
+	// ⚡ Bolt: Fast top-N selection to avoid full O(n log n) sort when list.length >> limit.
+	// Maintains a small sorted buffer of the best items (O(n * limit) ~ O(n) for small constant limit).
+	function selectTopN(list, vk, limit) {
+		if (list.length <= limit) return [...list].sort((a,b) => (b[vk]||0) - (a[vk]||0));
+		const top = [];
+		for (const item of list) {
+			const val = item[vk] || 0;
+			if (top.length < limit) {
+				top.push(item);
+				top.sort((a,b) => (b[vk]||0) - (a[vk]||0));
+			} else if (val > (top[top.length-1][vk]||0)) {
+				top.pop();
+				top.push(item);
+				top.sort((a,b) => (b[vk]||0) - (a[vk]||0));
+			}
+		}
+		return top;
+	}
+
 	function prepData(list, lk='name', vk='count', limit=8, showFlags=false) {
 		if (!list) return { labels: [], data: [] };
 		
-		// ⚡ Bolt: Use a single-pass loop instead of chaining .slice(), .reduce(), and .map()
-		// to prevent redundant array allocations and multiple iterations.
-		// We still sort once to guarantee ordering.
-		const sortedList = [...list].sort((a,b) => b[vk]-a[vk]);
+		// ⚡ Bolt: Use fast top-N selection instead of full sort when list is large relative to limit.
+		// This avoids O(n log n) sort overhead for the common case where we only need the first ~10 items.
+		const sortedList = selectTopN(list, vk, limit);
 		const labels = [];
 		const data = [];
 		let rest = 0;
 
+		// Sum the rest (items not in top N)
+		if (list.length > limit) {
+			const topSet = new Set(sortedList);
+			for (const item of list) {
+				if (!topSet.has(item)) rest += item[vk] || 0;
+			}
+		}
+
 		for (let i = 0; i < sortedList.length; i++) {
 			const item = sortedList[i];
-			if (i < limit) {
-				let name = item[lk];
-				if (typeof name === 'string') {
-					// Clean up CPU names to fit in mobile charts
-					name = name.replace(CPU_CLEANUP_REGEX, '').trim();
-					if (name.length > 28) name = name.substring(0, 26) + '...';
-				}
-				if (showFlags && name !== 'Unknown') {
-					name = getFlagEmoji(name) + ' ' + name;
-				}
-				labels.push(name);
-				data.push(item[vk]);
-			} else {
-				rest += item[vk] || 0;
+			let name = item[lk];
+			if (typeof name === 'string') {
+				// Clean up CPU names to fit in mobile charts
+				name = name.replace(CPU_CLEANUP_REGEX, '').trim();
+				if (name.length > 28) name = name.substring(0, 26) + '...';
 			}
+			if (showFlags && name !== 'Unknown') {
+				name = getFlagEmoji(name) + ' ' + name;
+			}
+			labels.push(name);
+			data.push(item[vk]);
 		}
 
 		if (rest > 0) {
