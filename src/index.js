@@ -3,6 +3,7 @@ import { handleIngestion } from './ingest.js';
 import { handleApiStats } from './api.js';
 import { getDashboardHtml } from './dashboard.js';
 import { handleAssets } from './assets.js';
+import { handleHealth } from './health.js';
 
 export default {
 	async fetch(request, env, ctx) {
@@ -45,7 +46,15 @@ export default {
 				return handleIngestion(request, url, env, ctx, SECURITY_HEADERS);
 			}
 
-			// 2. DASHBOARD PUBLIC API
+			// 2. Health endpoint for uptime monitors and deployment checks.
+			if (url.pathname === '/health' || url.pathname === '/healthz') {
+				if (request.method !== 'GET') {
+					return new Response('Method Not Allowed', { status: 405, headers: { ...SECURITY_HEADERS, 'Content-Type': 'text/plain;charset=UTF-8', 'Cache-Control': 'no-store, no-cache, must-revalidate' } });
+				}
+				return handleHealth(env, SECURITY_HEADERS);
+			}
+
+			// 3. DASHBOARD PUBLIC API
 			if (url.pathname === '/api/stats') {
 				if (request.method !== 'GET') {
 					return new Response('Method Not Allowed', { status: 405, headers: { ...SECURITY_HEADERS, 'Content-Type': 'text/plain;charset=UTF-8', 'Cache-Control': 'no-store, no-cache, must-revalidate' } });
