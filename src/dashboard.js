@@ -1216,11 +1216,18 @@ margin-top: 2px;
 
 	// ⚡ Bolt: Fast top-N selection to avoid full O(n log n) sort when list.length >> limit.
 	// Maintains a small sorted buffer of the best items (O(n * limit) ~ O(n) for small constant limit).
+	// Also returns total sum of vk across all items to avoid a second pass for "rest" calculation.
 	function selectTopN(list, vk, limit) {
-		if (list.length <= limit) return [...list].sort((a,b) => (b[vk]||0) - (a[vk]||0));
+		if (list.length <= limit) {
+			const sorted = [...list].sort((a,b) => (b[vk]||0) - (a[vk]||0));
+			const totalSum = sorted.reduce((sum, item) => sum + (item[vk]||0), 0);
+			return { top: sorted, totalSum };
+		}
 		const top = [];
+		let totalSum = 0;
 		for (const item of list) {
 			const val = item[vk] || 0;
+			totalSum += val;
 			if (top.length < limit) {
 				top.push(item);
 				top.sort((a,b) => (b[vk]||0) - (a[vk]||0));
@@ -1230,7 +1237,7 @@ margin-top: 2px;
 				top.sort((a,b) => (b[vk]||0) - (a[vk]||0));
 			}
 		}
-		return top;
+		return { top, totalSum };
 	}
 
 	function prepData(list, lk='name', vk='count', limit=8, showFlags=false) {
@@ -1238,18 +1245,11 @@ margin-top: 2px;
 		
 		// ⚡ Bolt: Use fast top-N selection instead of full sort when list is large relative to limit.
 		// This avoids O(n log n) sort overhead for the common case where we only need the first ~10 items.
-		const sortedList = selectTopN(list, vk, limit);
+		// Also returns totalSum to compute "rest" without a second pass over the full list.
+		const { top: sortedList, totalSum } = selectTopN(list, vk, limit);
 		const labels = [];
 		const data = [];
-		let rest = 0;
-
-		// Sum the rest (items not in top N)
-		if (list.length > limit) {
-			const topSet = new Set(sortedList);
-			for (const item of list) {
-				if (!topSet.has(item)) rest += item[vk] || 0;
-			}
-		}
+		let topSum = 0;
 
 		for (let i = 0; i < sortedList.length; i++) {
 			const item = sortedList[i];
@@ -1263,9 +1263,12 @@ margin-top: 2px;
 				name = getFlagEmoji(name) + ' ' + name;
 			}
 			labels.push(name);
-			data.push(item[vk]);
+			const val = item[vk];
+			data.push(val);
+			topSum += val;
 		}
 
+		const rest = totalSum - topSum;
 		if (rest > 0) {
 			labels.push('Other');
 			data.push(rest);
