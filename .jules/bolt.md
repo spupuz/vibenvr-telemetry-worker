@@ -162,3 +162,7 @@
 ## 2026-11-09 - Optimize String Parsing for Delimiters
 **Learning:** Extracting a substring before a delimiter by chaining `.split(';')[0]` allocates an intermediate array and creates multiple string objects, leading to unnecessary GC overhead in hot paths.
 **Action:** To prevent intermediate array allocations and reduce garbage collection (GC) overhead when extracting a substring before a delimiter (such as parsing a `Content-Type` header up to a `;`), use `.indexOf()` and `.substring()` instead of `.split()[0]`.
+
+## 2026-12-11 - Single-pass top-N selection with total sum for dashboard charts
+**Learning:** The `selectTopN` function in dashboard.js was doing a second pass over the full list (using a Set and iterating again) to calculate the "Other/rest" sum for pie charts. This doubled the iteration cost for large datasets.
+**Action:** Modified `selectTopN` to return both the top-N items and the total sum in a single pass. Updated `prepData` to compute `rest = totalSum - topSum` without a second loop, eliminating the O(n) second pass and the intermediate Set allocation.
