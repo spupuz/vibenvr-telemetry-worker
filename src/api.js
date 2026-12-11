@@ -97,6 +97,27 @@ const sqlSiteTotals = `
 const CAMERAS_DIST_ORDER = ['0', '1', '2-3', '4-5', '6-10', '11-20', '21+'];
 const GROUPS_DIST_ORDER = ['0', '1', '2-3', '4-5', '6-10', '11+'];
 
+// ⚡ Bolt: Pre-computed bucket lookup tables for O(1) distribution indexing
+// Index = camera/group count, Value = bucket index in CAMERAS_DIST_ORDER/GROUPS_DIST_ORDER
+const CAMERA_BUCKET = new Uint8Array(101);
+const GROUP_BUCKET = new Uint8Array(101);
+for (let i = 0; i <= 100; i++) {
+	if (i === 0) CAMERA_BUCKET[i] = 0;
+	else if (i === 1) CAMERA_BUCKET[i] = 1;
+	else if (i <= 3) CAMERA_BUCKET[i] = 2;
+	else if (i <= 5) CAMERA_BUCKET[i] = 3;
+	else if (i <= 10) CAMERA_BUCKET[i] = 4;
+	else if (i <= 20) CAMERA_BUCKET[i] = 5;
+	else CAMERA_BUCKET[i] = 6;
+
+	if (i === 0) GROUP_BUCKET[i] = 0;
+	else if (i === 1) GROUP_BUCKET[i] = 1;
+	else if (i <= 3) GROUP_BUCKET[i] = 2;
+	else if (i <= 5) GROUP_BUCKET[i] = 3;
+	else if (i <= 10) GROUP_BUCKET[i] = 4;
+	else GROUP_BUCKET[i] = 5;
+}
+
 // ⚡ Bolt: Extract closure functions to module scope to avoid reallocating on every request
 const parseKvInt = (v) => { const n = parseInt(v || "0", 10); return Number.isFinite(n) ? n : 0; };
 
@@ -393,14 +414,14 @@ export const handleApiStats = async (env, SECURITY_HEADERS) => {
 			stats.total_onvif_cameras += Number(row.onvif_count) || 0;
 			stats.total_substream_cameras += Number(row.substream_count) || 0;
 
-			// Cameras distribution bucket
-			const nc = cameras;
-			const bk = nc === 0 ? '0' : nc === 1 ? '1' : nc <= 3 ? '2-3' : nc <= 5 ? '4-5' : nc <= 10 ? '6-10' : nc <= 20 ? '11-20' : '21+';
+			// Cameras distribution bucket - O(1) lookup via pre-computed table
+			const camIdx = cameras <= 100 ? CAMERA_BUCKET[cameras] : 6;
+			const bk = CAMERAS_DIST_ORDER[camIdx];
 			stats.cameras_dist[bk] = (stats.cameras_dist[bk] || 0) + 1;
 
-			// Groups distribution bucket
-			const ng = groups;
-			const gbk = ng === 0 ? '0' : ng === 1 ? '1' : ng <= 3 ? '2-3' : ng <= 5 ? '4-5' : ng <= 10 ? '6-10' : '11+';
+			// Groups distribution bucket - O(1) lookup via pre-computed table
+			const grpIdx = groups <= 100 ? GROUP_BUCKET[groups] : 5;
+			const gbk = GROUPS_DIST_ORDER[grpIdx];
 			stats.groups_dist[gbk] = (stats.groups_dist[gbk] || 0) + 1;
 		}
 
