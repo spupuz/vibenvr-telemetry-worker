@@ -376,22 +376,21 @@ export const handleApiStats = async (env, SECURITY_HEADERS) => {
 			const coresLabel = row.cpu_cores ? row.cpu_cores : 'Unknown';
 			cpuCoresCounts[coresLabel] = (cpuCoresCounts[coresLabel] || 0) + 1;
 
-			// ⚡ Bolt: Parse repeated hot-path values once to reduce coercion work
-			// while aggregating each active instance.
-			const cameras = Number(row.cameras) || 0;
-			const groups = Number(row.groups) || 0;
+			// ⚡ Bolt: Avoid redundant Number() calls — Analytics Engine returns double fields as numeric JSON values
+			const cameras = row.cameras || 0;
+			const groups = row.groups || 0;
 			stats.total_cameras += cameras;
 			stats.total_groups += groups;
-			stats.total_events += Number(row.events) || 0;
-			if (Number(row.gpu) > 0) stats.gpu_enabled++;
-			if (Number(row.notifications) > 0) stats.notifications_enabled++;
-			if (Number(row.mqtt_active) > 0) stats.total_mqtt_active++;
-			stats.total_motion_opencv += Number(row.motion_opencv) || 0;
-			stats.total_motion_onvif += Number(row.motion_onvif) || 0;
-			stats.total_motion_ai_engine += Number(row.motion_ai_engine) || 0;
-			stats.total_motion_ai += Number(row.motion_ai) || 0;
-			stats.total_onvif_cameras += Number(row.onvif_count) || 0;
-			stats.total_substream_cameras += Number(row.substream_count) || 0;
+			stats.total_events += row.events || 0;
+			if (row.gpu > 0) stats.gpu_enabled++;
+			if (row.notifications > 0) stats.notifications_enabled++;
+			if (row.mqtt_active > 0) stats.total_mqtt_active++;
+			stats.total_motion_opencv += row.motion_opencv || 0;
+			stats.total_motion_onvif += row.motion_onvif || 0;
+			stats.total_motion_ai_engine += row.motion_ai_engine || 0;
+			stats.total_motion_ai += row.motion_ai || 0;
+			stats.total_onvif_cameras += row.onvif_count || 0;
+			stats.total_substream_cameras += row.substream_count || 0;
 
 			// Cameras distribution bucket
 			const nc = cameras;
