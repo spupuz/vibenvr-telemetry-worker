@@ -1,34 +1,40 @@
 # VibeNVR Telemetry Worker
 
-This module handles the ingestion of anonymous telemetry for VibeNVR and automatically generates an elegant Public Dashboard, **without exposing sensitive data or user IPs** (Privacy-First). It relies on the *Cloudflare Workers* Edge infrastructure to eliminate latency globally and *Analytics Engine* to store high-performance reporting.
+This module handles the ingestion of anonymous telemetry for VibeNVR and automatically generates an elegant Public Dashboard, **without exposing sensitive data or user IPs** (Privacy-First). It relies on the _Cloudflare Workers_ Edge infrastructure to eliminate latency globally and _Analytics Engine_ to store high-performance reporting.
 
 ## Key Features
 
 1. **Secure Ingestion**: The backend (or VibeNVR frontend) makes a `GET` request to the `/telemetry.png` endpoint sending hardware and installation metrics. IP addresses are never sent or read; the country is deduced and aggregated on the fly at the Edge. At the end of the query, the server instantly responds with a transparent 1x1 micro-PNG pixel, optimizing bandwidth and reducing client-side parsing errors.
-2. **Integrated Dashboard**: A visual Dashboard in *Dark Mode* style integrated natively (using *Chart.js* and *TailwindCSS*) and immediately available at the root `/` or on `/dashboard`.
+2. **Integrated Dashboard**: A visual Dashboard in _Dark Mode_ style integrated natively (using _Chart.js_ and _TailwindCSS_) and immediately available at the root `/` or on `/dashboard`.
 3. **Private Aggregation API**: The Worker itself acts as a proxy (`/api/stats`), hiding sensitive API Keys from the client, to transform raw Cloudflare GraphQL queries into a JSON layout convenient for iterating the graphic dashboard.
 
 ## How to test and deploy
 
 The commands make use of `wrangler`, the native CLI executable provided by Cloudflare for manipulating Workers.
 
-1. Enter the project folder: 
+1. Enter the project folder:
+
 ```bash
 cd vibenvr-telemetry-worker
 ```
-2. Install minimal dependencies: 
+
+2. Install minimal dependencies:
+
 ```bash
 npm install
 ```
-3. Deploy to your Cloudflare account: 
+
+3. Deploy to your Cloudflare account:
+
 ```bash
 npm run deploy
 ```
-*(On first run, NPM/Wrangler will ask you to login using the browser interface of your Cloudflare account).*
+
+_(On first run, NPM/Wrangler will ask you to login using the browser interface of your Cloudflare account)._
 
 ## Security Configuration (Required for Dashboard)
 
-For the visual `/dashboard` page to show charts without returning `API Credentials not configured` errors, you need to enable the worker to fetch and read its own analytical data by entering the `Account ID` and `API Token`. 
+For the visual `/dashboard` page to show charts without returning `API Credentials not configured` errors, you need to enable the worker to fetch and read its own analytical data by entering the `Account ID` and `API Token`.
 
 **These keys must NEVER be hard-coded into the file as plain text, but loaded as SECRET variables.**
 

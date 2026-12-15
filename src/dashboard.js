@@ -1823,4 +1823,3 @@ margin-top: 2px;
 </html>`;
   return htmlTemplate;
 };
-
