@@ -6,9 +6,14 @@
   "scripts": {
     "build": "echo 'No build step required for telemetry worker'",
     "dev": "wrangler dev",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy",
+    "lint": "eslint src/ --ext .js",
+    "format": "prettier --write \"**/*.{js,ts,json,md,html,css}\"",
+    "format:check": "prettier --check \"**/*.{js,ts,json,md,html,css}\""
   },
   "devDependencies": {
-    "wrangler": "^3.0.0"
+    "wrangler": "^3.0.0",
+    "prettier": "^3.2.5",
+    "eslint": "^8.57.0"
   }
 }

@@ -1,0 +1,19 @@
+{
+  "env": {
+    "browser": true,
+    "es2022": true,
+    "worker": true
+  },
+  "extends": ["eslint:recommended"],
+  "parserOptions": {
+    "ecmaVersion": "latest",
+    "sourceType": "module"
+  },
+  "rules": {
+    "no-unused-vars": ["warn", { "argsIgnorePattern": "^_" }],
+    "no-console": "off",
+    "eqeqeq": ["error", "always", { "null": "ignore" }],
+    "no-undef": "error",
+    "no-control-regex": "off"
+  }
+}
