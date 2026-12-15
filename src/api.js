@@ -390,8 +390,9 @@ export const handleApiStats = async (env, SECURITY_HEADERS) => {
 			const r = row.ram ? row.ram : 'Unknown';
 			ramCounts[r] = (ramCounts[r] || 0) + 1;
 
-			// CPU model (commercial name, blob5)
-			const modelName = row.cpu && row.cpu !== 'unknown' && row.cpu !== '' ? row.cpu : null;
+			// CPU model (commercial name, blob5) — exclude raw architecture strings from older clients
+			const ARCH_VALUES = new Set(['unknown', '', 'x86_64', 'aarch64', 'arm64', 'amd64', 'i386', 'i686', 'armv7l', 'armv8l', 'riscv64', 'ppc64le', 's390x']);
+			const modelName = row.cpu && !ARCH_VALUES.has(row.cpu.toLowerCase()) ? row.cpu : null;
 			if (modelName) cpuModelCounts[modelName] = (cpuModelCounts[modelName] || 0) + 1;
 			// CPU cores (double1)
 			const coresLabel = row.cpu_cores ? row.cpu_cores : 'Unknown';
