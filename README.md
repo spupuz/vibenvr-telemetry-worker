@@ -26,6 +26,15 @@ npm run deploy
 ```
 *(On first run, NPM/Wrangler will ask you to login using the browser interface of your Cloudflare account).*
 
+### Automated tests
+
+The Worker's public routing contract is covered by dependency-free tests built on
+Node's native test runner. Run them locally before deploying:
+
+```bash
+node --test tests/
+```
+
 ## Security Configuration (Required for Dashboard)
 
 For the visual `/dashboard` page to show charts without returning `API Credentials not configured` errors, you need to enable the worker to fetch and read its own analytical data by entering the `Account ID` and `API Token`. 
