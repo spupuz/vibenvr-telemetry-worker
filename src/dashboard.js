@@ -929,7 +929,7 @@ margin-top: 2px;
 			<div class="footer-copy">
 				&copy; 2026 Alessandro Belloni.<br>
 				<div style="margin-top: 0.5rem; font-size: 0.8rem; font-family: monospace; color: var(--text-muted);">
-					telemetry version <span id="telemetry-version">v1.37.67</span>
+					telemetry version <span id="telemetry-version">v1.37.68</span>
 				</div>
 			</div>
 		</div>
@@ -1068,9 +1068,15 @@ margin-top: 2px;
 			const cached = localStorage.getItem(CACHE_KEY);
 			if (cached) {
 				const parsed = JSON.parse(cached);
-				if (parsed && typeof parsed.count === 'number' && (Date.now() - parsed.ts) < CACHE_TTL) {
-					if (el) el.textContent = numberFormatter.format(parsed.count);
-					return;
+				if (parsed && (Date.now() - parsed.ts) < CACHE_TTL) {
+					if (typeof parsed.count === 'number') {
+						if (el) el.textContent = numberFormatter.format(parsed.count);
+						return;
+					}
+					if (typeof parsed.display === 'string' && parsed.display) {
+						if (el) el.textContent = parsed.display;
+						return;
+					}
 				}
 			}
 		} catch (e) {}
@@ -1081,11 +1087,17 @@ margin-top: 2px;
 			.then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r; })
 			.then(r => r.json())
 			.then(data => {
-				const pulls = typeof data.pull_count === 'number' ? data.pull_count : 0;
-				if (el) animateValue(el, 0, pulls, 1500);
-				try {
-					localStorage.setItem(CACHE_KEY, JSON.stringify({ count: pulls, ts: Date.now() }));
-				} catch (e) {}
+				if (typeof data.pull_count === 'number') {
+					if (el) animateValue(el, 0, data.pull_count, 1500);
+					try {
+						localStorage.setItem(CACHE_KEY, JSON.stringify({ count: data.pull_count, ts: Date.now() }));
+					} catch (e) {}
+				} else if (typeof data.display === 'string' && data.display) {
+					if (el) el.textContent = data.display;
+					try {
+						localStorage.setItem(CACHE_KEY, JSON.stringify({ display: data.display, ts: Date.now() }));
+					} catch (e) {}
+				}
 			}).catch(e => {
 				try {
 					const stale = localStorage.getItem(CACHE_KEY);
@@ -1093,6 +1105,10 @@ margin-top: 2px;
 						const parsed = JSON.parse(stale);
 						if (parsed && typeof parsed.count === 'number') {
 							el.textContent = numberFormatter.format(parsed.count);
+							return;
+						}
+						if (parsed && typeof parsed.display === 'string' && parsed.display) {
+							el.textContent = parsed.display;
 							return;
 						}
 					}

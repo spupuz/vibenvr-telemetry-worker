@@ -95,6 +95,7 @@ export default {
 				if (cachedResponse) {
 					return cachedResponse;
 				}
+				let payload = null;
 				const dhRes = await fetch('https://hub.docker.com/v2/repositories/spupuz/vibenvr-backend/', {
 					headers: {
 						'Accept': 'application/json',
@@ -102,16 +103,40 @@ export default {
 					},
 					signal: AbortSignal.timeout(5000),
 				});
-				if (!dhRes.ok) {
+				if (dhRes.ok) {
+					const dhData = await dhRes.json();
+					if (typeof dhData.pull_count === 'number') {
+						payload = { pull_count: dhData.pull_count };
+					}
+				} else {
 					console.warn('Docker Hub upstream error:', dhRes.status);
+				}
+				// Fallback to Shields.io JSON endpoint when Docker Hub rate-limits Cloudflare IPs (429)
+				if (!payload) {
+					const shRes = await fetch('https://img.shields.io/docker/pulls/spupuz/vibenvr-backend.json', {
+						headers: {
+							'Accept': 'application/json',
+							'User-Agent': 'VibeNVR-Telemetry-Worker/1.0 (+https://vibenvr.org)',
+						},
+						signal: AbortSignal.timeout(5000),
+					});
+					if (shRes.ok) {
+						const shData = await shRes.json();
+						const val = shData.message || shData.value;
+						if (typeof val === 'string' && val.trim()) {
+							payload = { pull_count: null, display: val.trim() };
+						}
+					} else {
+						console.warn('Shields.io fallback error:', shRes.status);
+					}
+				}
+				if (!payload) {
 					return new Response(JSON.stringify({ error: 'Upstream unavailable', status: dhRes.status }), {
 						status: 502,
 						headers: { ...SECURITY_HEADERS, 'Content-Type': 'application/json;charset=UTF-8', 'Cache-Control': 'no-store' },
 					});
 				}
-				const dhData = await dhRes.json();
-				const pullCount = typeof dhData.pull_count === 'number' ? dhData.pull_count : 0;
-				const out = new Response(JSON.stringify({ pull_count: pullCount }), {
+				const out = new Response(JSON.stringify(payload), {
 					status: 200,
 					headers: { ...SECURITY_HEADERS, 'Content-Type': 'application/json;charset=UTF-8', 'Cache-Control': 'public, max-age=3600' },
 				});
