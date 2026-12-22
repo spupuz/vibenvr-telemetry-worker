@@ -82,6 +82,39 @@ export default {
 				return response;
 			}
 
+			// 3b. DOCKER PULLS PROXY API (cached 1h, avoids CORS/rate-limit)
+			if (url.pathname === '/api/docker-pulls') {
+				if (request.method !== 'GET') {
+					return new Response('Method Not Allowed', { status: 405, headers: { ...SECURITY_HEADERS, 'Content-Type': 'text/plain;charset=UTF-8', 'Cache-Control': 'no-store, no-cache, must-revalidate' } });
+				}
+				const cache = caches.default;
+				const qIdx = request.url.indexOf('?');
+				const cacheKeyStr = qIdx !== -1 ? request.url.substring(0, qIdx) : request.url;
+				const cacheRequest = new Request(cacheKeyStr, request);
+				const cachedResponse = await cache.match(cacheRequest);
+				if (cachedResponse) {
+					return cachedResponse;
+				}
+				const dhRes = await fetch('https://hub.docker.com/v2/repositories/spupuz/vibenvr-backend/', {
+					headers: { 'Accept': 'application/json' },
+					signal: AbortSignal.timeout(5000),
+				});
+				if (!dhRes.ok) {
+					return new Response(JSON.stringify({ error: 'Upstream unavailable' }), {
+						status: 502,
+						headers: { ...SECURITY_HEADERS, 'Content-Type': 'application/json;charset=UTF-8', 'Cache-Control': 'no-store' },
+					});
+				}
+				const dhData = await dhRes.json();
+				const pullCount = typeof dhData.pull_count === 'number' ? dhData.pull_count : 0;
+				const out = new Response(JSON.stringify({ pull_count: pullCount }), {
+					status: 200,
+					headers: { ...SECURITY_HEADERS, 'Content-Type': 'application/json;charset=UTF-8', 'Cache-Control': 'public, max-age=3600' },
+				});
+				ctx.waitUntil(cache.put(cacheRequest, out.clone()));
+				return out;
+			}
+
 			// 3. HTML DASHBOARD PAGE
 			if (url.pathname === '/dashboard' || url.pathname === '/') {
 				if (request.method !== 'GET') {

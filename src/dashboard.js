@@ -625,6 +625,11 @@ margin-top: 2px;
 			<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg>
 				GitHub <span class="github-badge"><span class="sr-only">stars </span><span id="header-github-stars">-</span></span><span class="sr-only"> (opens in a new tab)</span>
 		</a>
+		<a href="https://hub.docker.com/r/spupuz/vibenvr-backend" target="_blank" rel="noopener noreferrer" class="footer-link">
+
+			<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12.5c0-.3-.2-.5-.5-.5h-1.6c-.2-1-.7-1.9-1.4-2.6l.5-.8c.2-.3.1-.6-.2-.8l-1.2-.7c-.3-.2-.6-.1-.8.2l-.4.7H4c-.6 0-1 .4-1 1v4c0 3.9 3.1 7 7 7h2c3.9 0 7-3.1 7-7v-.2h2.5c.3 0 .5-.2.5-.3z"></path><rect x="6" y="7" width="2.5" height="2.5"></rect><rect x="9.5" y="7" width="2.5" height="2.5"></rect><rect x="13" y="7" width="2.5" height="2.5"></rect><rect x="9.5" y="3.5" width="2.5" height="2.5"></rect></svg>
+				Docker <span class="github-badge"><span class="sr-only">pulls </span><span id="header-docker-pulls">-</span></span><span class="sr-only"> (opens in a new tab)</span>
+		</a>
 		<a href="https://github.com/spupuz/VibeNVR/releases/latest" target="_blank" rel="noopener noreferrer" class="footer-link">
 
 			<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
@@ -924,7 +929,7 @@ margin-top: 2px;
 			<div class="footer-copy">
 				&copy; 2026 Alessandro Belloni.<br>
 				<div style="margin-top: 0.5rem; font-size: 0.8rem; font-family: monospace; color: var(--text-muted);">
-					telemetry version <span id="telemetry-version">v1.37.65</span>
+					telemetry version <span id="telemetry-version">v1.37.66</span>
 				</div>
 			</div>
 		</div>
@@ -1051,6 +1056,48 @@ margin-top: 2px;
 					}
 				} catch (err) {}
 				console.warn('Could not fetch GitHub stars, keeping default:', e.message || e);
+			});
+	})();
+
+	// Fetch Docker Hub pulls via worker proxy and cache in localStorage (1 hour TTL)
+	(function fetchDockerPulls() {
+		const el = document.getElementById('header-docker-pulls');
+		const CACHE_KEY = 'vnvr_docker_pulls';
+		const CACHE_TTL = 3600000; // 1 hour
+		try {
+			const cached = localStorage.getItem(CACHE_KEY);
+			if (cached) {
+				const parsed = JSON.parse(cached);
+				if (parsed && typeof parsed.count === 'number' && (Date.now() - parsed.ts) < CACHE_TTL) {
+					if (el) el.textContent = numberFormatter.format(parsed.count);
+					return;
+				}
+			}
+		} catch (e) {}
+
+		fetch('${prefix}/api/docker-pulls', {
+			signal: (window.AbortSignal && AbortSignal.timeout) ? AbortSignal.timeout(10000) : undefined
+		})
+			.then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r; })
+			.then(r => r.json())
+			.then(data => {
+				const pulls = typeof data.pull_count === 'number' ? data.pull_count : 0;
+				if (el) animateValue(el, 0, pulls, 1500);
+				try {
+					localStorage.setItem(CACHE_KEY, JSON.stringify({ count: pulls, ts: Date.now() }));
+				} catch (e) {}
+			}).catch(e => {
+				try {
+					const stale = localStorage.getItem(CACHE_KEY);
+					if (stale && el) {
+						const parsed = JSON.parse(stale);
+						if (parsed && typeof parsed.count === 'number') {
+							el.textContent = numberFormatter.format(parsed.count);
+							return;
+						}
+					}
+				} catch (err) {}
+				console.warn('Could not fetch Docker pulls, keeping default:', e.message || e);
 			});
 	})();
 
