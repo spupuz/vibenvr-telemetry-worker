@@ -96,11 +96,15 @@ export default {
 					return cachedResponse;
 				}
 				const dhRes = await fetch('https://hub.docker.com/v2/repositories/spupuz/vibenvr-backend/', {
-					headers: { 'Accept': 'application/json' },
+					headers: {
+						'Accept': 'application/json',
+						'User-Agent': 'VibeNVR-Telemetry-Worker/1.0 (+https://vibenvr.org)',
+					},
 					signal: AbortSignal.timeout(5000),
 				});
 				if (!dhRes.ok) {
-					return new Response(JSON.stringify({ error: 'Upstream unavailable' }), {
+					console.warn('Docker Hub upstream error:', dhRes.status);
+					return new Response(JSON.stringify({ error: 'Upstream unavailable', status: dhRes.status }), {
 						status: 502,
 						headers: { ...SECURITY_HEADERS, 'Content-Type': 'application/json;charset=UTF-8', 'Cache-Control': 'no-store' },
 					});
