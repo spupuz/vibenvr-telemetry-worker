@@ -118,6 +118,9 @@ for (let i = 0; i <= 100; i++) {
 	else GROUP_BUCKET[i] = 5;
 }
 
+// ⚡ Bolt: Hoist architecture allowlist Set to module scope to avoid rebuilding it on every row in the aggregation loop
+const ARCH_VALUES = new Set(['unknown', '', 'x86_64', 'aarch64', 'arm64', 'amd64', 'i386', 'i686', 'armv7l', 'armv8l', 'riscv64', 'ppc64le', 's390x']);
+
 // ⚡ Bolt: Extract closure functions to module scope to avoid reallocating on every request
 const parseKvInt = (v) => { const n = parseInt(v || "0", 10); return Number.isFinite(n) ? n : 0; };
 
@@ -391,7 +394,6 @@ export const handleApiStats = async (env, SECURITY_HEADERS) => {
 			ramCounts[r] = (ramCounts[r] || 0) + 1;
 
 			// CPU model (commercial name, blob5) — exclude raw architecture strings from older clients
-			const ARCH_VALUES = new Set(['unknown', '', 'x86_64', 'aarch64', 'arm64', 'amd64', 'i386', 'i686', 'armv7l', 'armv8l', 'riscv64', 'ppc64le', 's390x']);
 			const modelName = row.cpu && !ARCH_VALUES.has(row.cpu.toLowerCase()) ? row.cpu : null;
 			if (modelName) cpuModelCounts[modelName] = (cpuModelCounts[modelName] || 0) + 1;
 			// CPU cores (double1)
