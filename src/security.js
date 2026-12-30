@@ -10,6 +10,7 @@ const STATIC_SECURITY_HEADERS = {
 	'Cross-Origin-Opener-Policy': 'same-origin',
 	'X-Permitted-Cross-Domain-Policies': 'none',
 	'Vary': 'Origin',
+	'X-DNS-Prefetch-Control': 'off',
 };
 
 export const getSecurityContext = (isHtml = true) => {
@@ -27,6 +28,7 @@ export const getSecurityContext = (isHtml = true) => {
 		'Cross-Origin-Opener-Policy': 'same-origin',
 		'X-Permitted-Cross-Domain-Policies': 'none',
 		'Vary': 'Origin',
+		'X-DNS-Prefetch-Control': 'off',
 	};
 	return { nonce, SECURITY_HEADERS };
 };
