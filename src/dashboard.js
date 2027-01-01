@@ -1156,12 +1156,17 @@ margin-top: 2px;
 		document.documentElement.classList.toggle('dark', isDark);
 		const themeMeta = document.getElementById('theme-color-meta');
 		if (themeMeta) themeMeta.content = isDark ? '#161b22' : '#ffffff';
-		const logo = document.getElementById('logo-img');
-		const sun = document.getElementById('icon-sun');
-		const moon = document.getElementById('icon-moon');
-		const system = document.getElementById('icon-system');
-		const lbl = document.getElementById('theme-label');
-		const btn = document.getElementById('theme-toggle');
+		if (!applyTheme.els) {
+			applyTheme.els = {
+				logo: document.getElementById('logo-img'),
+				sun: document.getElementById('icon-sun'),
+				moon: document.getElementById('icon-moon'),
+				system: document.getElementById('icon-system'),
+				lbl: document.getElementById('theme-label'),
+				btn: document.getElementById('theme-toggle'),
+			};
+		}
+		const { logo, sun, moon, system, lbl, btn } = applyTheme.els;
 
 		if (logo) logo.src = isDark ? LOGO_DARK : LOGO_LIGHT;
 		if (sun) sun.style.display = setting === 'light' ? 'block' : 'none';
