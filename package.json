@@ -4,7 +4,8 @@
   "description": "Cloudflare Worker for VibeNVR Telemetry",
   "main": "src/index.js",
   "scripts": {
-    "build": "echo 'Running CI check'",
+    "check": "for f in src/*.js; do node --input-type=module --check < \"$f\" || exit 1; done",
+    "build": "npm run check",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy"
   },
