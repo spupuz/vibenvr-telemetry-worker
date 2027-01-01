@@ -122,7 +122,9 @@ for (let i = 0; i <= 100; i++) {
 const parseKvInt = (v) => { const n = parseInt(v || "0", 10); return Number.isFinite(n) ? n : 0; };
 
 export const handleApiStats = async (env, SECURITY_HEADERS) => {
-	if (!env.ACCOUNT_ID || !env.API_TOKEN) {
+	// 🛡️ Sentinel: Validate ACCOUNT_ID to prevent SSRF/path-injection via crafted config.
+	// Cloudflare account IDs are 32-character hexadecimal strings.
+	if (!env.ACCOUNT_ID || !/^[a-f0-9]{32}$/i.test(env.ACCOUNT_ID) || !env.API_TOKEN) {
 		return new Response(JSON.stringify({ error: "Unauthorized: missing ACCOUNT_ID or API_TOKEN" }), {
 			status: 401,
 			headers: { ...SECURITY_HEADERS, 'Content-Type': 'application/json', 'Cache-Control': 'no-store, no-cache, must-revalidate' }
